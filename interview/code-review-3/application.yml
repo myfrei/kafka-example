@@ -1,0 +1,35 @@
+# Конфигурация SettlementProcessor.
+# Команда говорит, что здесь включён exactly-once. Проверьте и это.
+server:
+  port: 8080
+
+spring:
+  application:
+    name: settlement-processor
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/kafka_demo}
+    username: ${SPRING_DATASOURCE_USERNAME:kafka_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:kafka_pass}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+    producer:
+      transaction-id-prefix: settlement-tx-
+      acks: "1"
+      properties:
+        max.in.flight.requests.per.connection: 10
+
+    consumer:
+      group-id: settlement
+      isolation-level: read_uncommitted
+      enable-auto-commit: true
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.value.default.type: com.kafka.demo.review3.Payment
+        spring.json.trusted.packages: com.kafka.demo.*
+
+    listener:
+      ack-mode: manual

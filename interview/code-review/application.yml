@@ -1,0 +1,25 @@
+# Конфигурация сервиса OrderNotificationService.
+# Тоже часть код-ревью — здесь есть проблемы.
+server:
+  port: 8080
+
+spring:
+  application:
+    name: notification-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: latest
+      enable-auto-commit: true
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.value.default.type: com.kafka.demo.review.OrderEvent
+        spring.json.trusted.packages: "*"
+        max.poll.records: 2000
+
+    listener:
+      ack-mode: manual
